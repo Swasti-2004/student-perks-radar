@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Perks Radar</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="hero-top">
+        <div>
+          <span class="eyebrow">Verified Student Offers</span>
+          <h1>Student Perks Radar</h1>
+        </div>
+
+        <div id="userBar" class="user-bar hidden">
+          <div class="user-info">
+            <strong id="userName"></strong>
+            <span id="userCollege" class="user-college"></span>
+          </div>
+          <button id="logoutBtn" class="logout-btn" type="button">Log out</button>
+        </div>
+      </div>
+
+      <p class="subtitle">
+        Don't miss free storage, cloud credits, and software deals for college students.
+        Sign in with your student email to unlock verified offer links.
+      </p>
+
+      <div id="controlsBar" class="controls hidden">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Search offers (e.g. Google, storage, GitHub, design)..."
+          aria-label="Search student offers"
+        />
+        <div id="categoryFilters" class="filters" role="group" aria-label="Filter by category"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="authSection" class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button id="loginTabBtn" class="auth-tab active" type="button">Student Log In</button>
+          <button id="signupTabBtn" class="auth-tab" type="button">Create Student Account</button>
+        </div>
+
+        <form id="loginForm" class="auth-form">
+          <label>
+            Student Email
+            <input type="email" id="loginEmail" placeholder="you@college.edu" required />
+          </label>
+          <label>
+            Password
+            <input type="password" id="loginPassword" placeholder="Enter your password" required />
+          </label>
+          <p id="loginError" class="form-error hidden"></p>
+          <button type="submit" class="claim-btn">Log In</button>
+        </form>
+
+        <form id="signupForm" class="auth-form hidden">
+          <label>
+            Full Name
+            <input type="text" id="signupName" placeholder="Aarav Sharma" required />
+          </label>
+          <label>
+            College / University
+            <input type="text" id="signupCollege" placeholder="IIT Delhi" required />
+          </label>
+          <label>
+            Student Email (.edu, .ac.in, .edu.in)
+            <input type="email" id="signupEmail" placeholder="aarav@iitd.ac.in" required />
+          </label>
+          <label>
+            Password (min 6 characters)
+            <input type="password" id="signupPassword" minlength="6" placeholder="Create a password" required />
+          </label>
+          <p id="signupError" class="form-error hidden"></p>
+          <button type="submit" class="claim-btn">Sign Up & Unlock Offers</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="offersSection" class="hidden">
+      <div class="status-bar">
+        <span id="resultsCount">Loading offers...</span>
+        <div class="status-actions">
+          <button id="fetchLiveBtn" class="fetch-btn" type="button">Fetch Live Offers</button>
+          <label class="toggle-expired">
+            <input type="checkbox" id="showExpiredToggle" />
+            Show expired offers
+          </label>
+        </div>
+      </div>
+      <p id="liveStatusMsg" class="live-status hidden"></p>
+
+      <section id="offersGrid" class="grid" aria-live="polite"></section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>
+        Student Perks Radar &middot; Student-only access backed by SQLite.
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+name: Student Perks Factory
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Run daily at 08:00 UTC to flag expired offers
+    - cron: "0 8 * * *"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Fetch live student offers (scheduled)
+        if: github.event_name == 'schedule'
+        run: node scripts/fetch-offers.mjs
+
+      - name: Validate offers.json
+        run: node scripts/validate-offers.mjs

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "google-student-storage",
+    "title": "Google Student Offer",
+    "provider": "Google",
+    "category": "Cloud & Storage",
+    "benefit": "Extra Google One storage (e.g. 400 GB / student promo) & AI perks when available",
+    "eligibility": "College / .edu email",
+    "expiresAt": "2026-12-31",
+    "url": "https://one.google.com/students"
+  },
+  {
+    "id": "github-student-pack",
+    "title": "GitHub Student Developer Pack",
+    "provider": "GitHub",
+    "category": "Dev Tools",
+    "benefit": "Free GitHub Pro, cloud credits, domains, and 100+ developer tools",
+    "eligibility": "Student ID or .edu email",
+    "expiresAt": null,
+    "url": "https://education.github.com/pack"
+  },
+  {
+    "id": "figma-education",
+    "title": "Figma Education Plan",
+    "provider": "Figma",
+    "category": "Design",
+    "benefit": "Free Figma Professional plan for UI/UX design and FigJam",
+    "eligibility": "Student verification",
+    "expiresAt": null,
+    "url": "https://www.figma.com/education/"
+  },
+  {
+    "id": "notion-education",
+    "title": "Notion Plus for Students",
+    "provider": "Notion",
+    "category": "Productivity",
+    "benefit": "Free Notion Plus plan with unlimited file uploads and blocks",
+    "eligibility": ".edu / school email",
+    "expiresAt": null,
+    "url": "https://www.notion.so/product/notion-for-education"
+  },
+  {
+    "id": "jetbrains-student",
+    "title": "JetBrains All Products Pack",
+    "provider": "JetBrains",
+    "category": "Dev Tools",
+    "benefit": "Free access to IntelliJ IDEA, PyCharm, WebStorm, and all JetBrains IDEs",
+    "eligibility": "Student ID or .edu email",
+    "expiresAt": null,
+    "url": "https://www.jetbrains.com/community/education/#students"
+  },
+  {
+    "id": "azure-students",
+    "title": "Microsoft Azure for Students",
+    "provider": "Microsoft",
+    "category": "Cloud & Storage",
+    "benefit": "$100 in free cloud credits without needing a credit card",
+    "eligibility": "Verified university email",
+    "expiresAt": null,
+    "url": "https://azure.microsoft.com/en-us/free/students/"
+  },
+    {
+    "id": "spotify-student",
+    "title": "Spotify Premium Student",
+    "provider": "Spotify",
+    "category": "Entertainment",
+    "benefit": "Discounted ad-free music streaming for eligible college students",
+    "eligibility": "Enrolled college/university student",
+    "expiresAt": null,
+    "url": "https://www.spotify.com/student/"
+  }
+]

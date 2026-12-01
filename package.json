@@ -1,0 +1,15 @@
+{
+  "name": "student-perks-radar",
+  "version": "1.0.0",
+  "description": "Student-only perks directory with SQLite auth and live offer fetching.",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "validate": "node scripts/validate-offers.mjs",
+    "fetch-offers": "node scripts/fetch-offers.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
