@@ -75,7 +75,12 @@ async function sendOtpEmail(toEmail, code) {
 
   if (!response.ok) {
     const errText = await response.text();
-    throw new Error(`Email service error: ${errText}`);
+    console.warn(`Resend rejected delivery (${response.status}): ${errText}`);
+    return {
+      delivered: false,
+      devCode: code,
+      reason: "Resend sandbox only delivers to your verified Resend email.",
+    };
   }
 
   return { delivered: true };
@@ -246,7 +251,9 @@ const server = createServer(async (req, res) => {
         delivered: emailResult.delivered,
         message: emailResult.delivered
           ? "OTP sent to your email."
-          : "Email service not configured yet — use the dev OTP shown below.",
+          : emailResult.reason
+            ? `${emailResult.reason} Use Dev OTP below.`
+            : "Email service not configured yet — use the dev OTP shown below.",
         ...(emailResult.devCode ? { devOtp: emailResult.devCode } : {}),
       });
     }

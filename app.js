@@ -233,6 +233,7 @@ sendOtpBtn.addEventListener("click", async () => {
     const data = await response.json();
     if (!response.ok) {
       showError(loginError, data.error || "Could not send OTP.");
+      sendOtpBtn.textContent = "Send OTP";
       return;
     }
 
@@ -245,6 +246,7 @@ sendOtpBtn.addEventListener("click", async () => {
     );
   } catch (error) {
     showError(loginError, "Failed to send OTP. Please try again.");
+    sendOtpBtn.textContent = "Send OTP";
   } finally {
     sendOtpBtn.disabled = false;
   }
