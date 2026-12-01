@@ -13,6 +13,10 @@ const loginForm = document.getElementById("loginForm");
 const signupForm = document.getElementById("signupForm");
 const loginError = document.getElementById("loginError");
 const signupError = document.getElementById("signupError");
+const otpStep = document.getElementById("otpStep");
+const otpNotice = document.getElementById("otpNotice");
+const sendOtpBtn = document.getElementById("sendOtpBtn");
+const verifyOtpBtn = document.getElementById("verifyOtpBtn");
 
 const offersGrid = document.getElementById("offersGrid");
 const searchInput = document.getElementById("searchInput");
@@ -43,6 +47,7 @@ function switchAuthTab(mode) {
   signupForm.classList.toggle("hidden", isLogin);
   clearError(loginError);
   clearError(signupError);
+  clearError(otpNotice);
 }
 
 function updateUserUI(sessionData) {
@@ -206,22 +211,65 @@ async function init() {
 loginTabBtn.addEventListener("click", () => switchAuthTab("login"));
 signupTabBtn.addEventListener("click", () => switchAuthTab("signup"));
 
+sendOtpBtn.addEventListener("click", async () => {
+  clearError(loginError);
+  clearError(otpNotice);
+
+  const email = document.getElementById("loginEmail").value.trim();
+  if (!email) {
+    showError(loginError, "Please enter your student email first.");
+    return;
+  }
+
+  sendOtpBtn.disabled = true;
+  sendOtpBtn.textContent = "Sending OTP...";
+
+  try {
+    const response = await fetch("/api/send-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      showError(loginError, data.error || "Could not send OTP.");
+      return;
+    }
+
+    otpStep.classList.remove("hidden");
+    verifyOtpBtn.classList.remove("hidden");
+    sendOtpBtn.textContent = "Resend OTP";
+    showError(
+      otpNotice,
+      data.devOtp ? `${data.message} (Dev OTP: ${data.devOtp})` : data.message
+    );
+  } catch (error) {
+    showError(loginError, "Failed to send OTP. Please try again.");
+  } finally {
+    sendOtpBtn.disabled = false;
+  }
+});
+
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   clearError(loginError);
 
-  const email = document.getElementById("loginEmail").value;
-  const password = document.getElementById("loginPassword").value;
+  const email = document.getElementById("loginEmail").value.trim();
+  const code = document.getElementById("loginOtp").value.trim();
+  if (!code) {
+    showError(loginError, "Please enter the 6-digit OTP sent to your email.");
+    return;
+  }
 
-  const response = await fetch("/api/login", {
+  const response = await fetch("/api/verify-otp", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, code }),
   });
 
   const data = await response.json();
   if (!response.ok) {
-    showError(loginError, data.error || "Log in failed.");
+    showError(loginError, data.error || "OTP verification failed.");
     return;
   }
 

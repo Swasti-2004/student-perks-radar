@@ -29,6 +29,12 @@ db.exec(`
     created_at TEXT NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   );
+
+  CREATE TABLE IF NOT EXISTS otp_codes (
+    email TEXT PRIMARY KEY,
+    code TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+  );
 `);
 
 const MIME_TYPES = {
@@ -41,7 +47,38 @@ const MIME_TYPES = {
 function isStudentEmail(email) {
   const normalized = email.trim().toLowerCase();
   const domain = normalized.split("@")[1] || "";
-  return /(\.edu(\.[a-z]{2})?|\.ac\.[a-z]{2})$/i.test(domain);
+  return /(\.edu(\.[a-z]{2})?|\.ac\.[a-z]{2}|\.in)$/i.test(domain);
+}
+
+async function sendOtpEmail(toEmail, code) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const fromEmail = process.env.OTP_FROM_EMAIL || "Student Perks Radar <onboarding@resend.dev>";
+
+  if (!apiKey) {
+    console.log(`[DEV OTP] Code for ${toEmail}: ${code}`);
+    return { delivered: false, devCode: code };
+  }
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: fromEmail,
+      to: [toEmail],
+      subject: "Your Student Perks Radar Login OTP",
+      html: `<p>Your 6-digit login code is: <strong style="font-size:20px">${code}</strong></p><p>This code expires in 10 minutes.</p>`,
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Email service error: ${errText}`);
+  }
+
+  return { delivered: true };
 }
 
 function hashPassword(password) {
@@ -134,7 +171,7 @@ const server = createServer(async (req, res) => {
       }
       if (!isStudentEmail(email)) {
         return sendJson(res, 400, {
-          error: "Please use a valid student email (e.g. .edu, .ac.in, .edu.in).",
+          error: "Please use a valid student email (e.g. .edu, .ac.in, .edu.in, .in).",
         });
       }
       if (password.length < 6) {
@@ -170,6 +207,89 @@ const server = createServer(async (req, res) => {
         {
           user: { id: userId, name: name.trim(), email: normalizedEmail, college: college.trim() },
         },
+        { "Set-Cookie": createSessionCookie(token) }
+      );
+    }
+
+    if (req.method === "POST" && pathname === "/api/send-otp") {
+      const { email } = await readJsonBody(req);
+      if (!email?.trim()) {
+        return sendJson(res, 400, { error: "Email is required." });
+      }
+
+      const normalizedEmail = email.trim().toLowerCase();
+      if (!isStudentEmail(normalizedEmail)) {
+        return sendJson(res, 400, {
+          error: "Please use a valid student email (e.g. .edu, .ac.in, .edu.in, .in).",
+        });
+      }
+
+      const user = db
+        .prepare("SELECT id FROM users WHERE email = ?")
+        .get(normalizedEmail);
+      if (!user) {
+        return sendJson(res, 404, {
+          error: "No account found with this email. Please create a student account first.",
+        });
+      }
+
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const expiresAt = Date.now() + 10 * 60 * 1000;
+
+      db.prepare(
+        "INSERT OR REPLACE INTO otp_codes (email, code, expires_at) VALUES (?, ?, ?)"
+      ).run(normalizedEmail, code, expiresAt);
+
+      const emailResult = await sendOtpEmail(normalizedEmail, code);
+      return sendJson(res, 200, {
+        ok: true,
+        delivered: emailResult.delivered,
+        message: emailResult.delivered
+          ? "OTP sent to your email."
+          : "Email service not configured yet — use the dev OTP shown below.",
+        ...(emailResult.devCode ? { devOtp: emailResult.devCode } : {}),
+      });
+    }
+
+    if (req.method === "POST" && pathname === "/api/verify-otp") {
+      const { email, code } = await readJsonBody(req);
+      if (!email?.trim() || !code?.trim()) {
+        return sendJson(res, 400, { error: "Email and OTP code are required." });
+      }
+
+      const normalizedEmail = email.trim().toLowerCase();
+      const otpRow = db
+        .prepare("SELECT code, expires_at FROM otp_codes WHERE email = ?")
+        .get(normalizedEmail);
+
+      if (!otpRow || otpRow.code !== code.trim()) {
+        return sendJson(res, 401, { error: "Invalid OTP code." });
+      }
+      if (Date.now() > otpRow.expires_at) {
+        db.prepare("DELETE FROM otp_codes WHERE email = ?").run(normalizedEmail);
+        return sendJson(res, 401, { error: "OTP expired. Please request a new code." });
+      }
+
+      const user = db
+        .prepare("SELECT id, name, email, college FROM users WHERE email = ?")
+        .get(normalizedEmail);
+      if (!user) {
+        return sendJson(res, 404, { error: "User not found." });
+      }
+
+      db.prepare("DELETE FROM otp_codes WHERE email = ?").run(normalizedEmail);
+
+      const token = randomBytes(32).toString("hex");
+      db.prepare("INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)").run(
+        token,
+        user.id,
+        new Date().toISOString()
+      );
+
+      return sendJson(
+        res,
+        200,
+        { user },
         { "Set-Cookie": createSessionCookie(token) }
       );
     }

@@ -51,15 +51,19 @@
 
         <form id="loginForm" class="auth-form">
           <label>
-            Student Email
-            <input type="email" id="loginEmail" placeholder="you@college.edu" required />
+            Student Email (.edu, .ac.in, .edu.in, .in)
+            <input type="email" id="loginEmail" placeholder="you@gmail.in or you@college.edu" required />
           </label>
-          <label>
-            Password
-            <input type="password" id="loginPassword" placeholder="Enter your password" required />
-          </label>
+          <div id="otpStep" class="otp-step hidden">
+            <label>
+              6-Digit OTP Code
+              <input type="text" id="loginOtp" inputmode="numeric" maxlength="6" placeholder="123456" />
+            </label>
+          </div>
+          <p id="otpNotice" class="form-info hidden"></p>
           <p id="loginError" class="form-error hidden"></p>
-          <button type="submit" class="claim-btn">Log In</button>
+          <button type="button" id="sendOtpBtn" class="claim-btn">Send OTP</button>
+          <button type="submit" id="verifyOtpBtn" class="claim-btn hidden">Verify OTP &amp; Log In</button>
         </form>
 
         <form id="signupForm" class="auth-form hidden">
@@ -72,8 +76,8 @@
             <input type="text" id="signupCollege" placeholder="IIT Delhi" required />
           </label>
           <label>
-            Student Email (.edu, .ac.in, .edu.in)
-            <input type="email" id="signupEmail" placeholder="aarav@iitd.ac.in" required />
+            Student Email (.edu, .ac.in, .edu.in, .in)
+            <input type="email" id="signupEmail" placeholder="aarav@iitd.ac.in or aarav@gmail.in" required />
           </label>
           <label>
             Password (min 6 characters)
